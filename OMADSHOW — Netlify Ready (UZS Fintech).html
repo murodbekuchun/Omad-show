@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>OMADSHOW — Fintech & Baraban</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Google Fonts: Inter -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #07080A;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      user-select: none;
+    }
+    .tab-pane { display: none; animation: fadeUp 0.25s ease-out; }
+    .tab-pane.active { display: block; }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Netlify badge yashirish */
+    a[href*="netlify.com"], [class*="netlify"] {
+      display: none !important;
+      visibility: hidden !important;
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen pb-24">
+
+  <!-- Ambient Metallic Glow -->
+  <div class="fixed inset-0 pointer-events-none overflow-hidden">
+    <div class="absolute -top-40 left-1/2 -translate-x-1/2 w-[520px] h-[320px] bg-[#D4AF37]/10 rounded-full blur-[120px]"></div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden px-4 py-2.5 rounded-2xl border backdrop-blur-xl shadow-2xl items-center gap-2 text-xs font-semibold max-w-[92vw]">
+    <span id="toast-icon">✅</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 bg-[#07080A]/85 backdrop-blur-xl border-b border-white/5 px-4 py-3">
+    <div class="max-w-md mx-auto flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#7C6018] flex items-center justify-center text-[#07080A] font-black shadow-lg">
+          O
+        </div>
+        <div>
+          <div class="text-sm font-extrabold tracking-wide leading-none">OMAD<span class="text-[#D4AF37]">SHOW</span></div>
+          <div class="text-[10px] text-zinc-500 mt-0.5">Fintech • UZS Platforma</div>
+        </div>
+      </div>
+      <div class="px-2.5 py-1 rounded-lg bg-[#111318] border border-white/10 text-[10px] font-bold text-[#D4AF37]">UZS</div>
+    </div>
+  </header>
+
+  <main class="max-w-md mx-auto px-4 pt-4 relative z-10">
+
+    <!-- ================= 1. BOSH SAHIFA ================= -->
+    <section id="tab-home" class="tab-pane active space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="text-[11px] text-zinc-400">Xush kelibsiz,</div>
+          <div id="user-name-home" class="text-lg font-extrabold text-white">QUZIBAYEV</div>
+        </div>
+        <button onclick="switchTab('profile')" class="w-10 h-10 rounded-xl bg-gradient-to-br from-[#D4AF37] to-[#7C6018] text-[#07080A] font-black text-sm flex items-center justify-center shadow-lg">
+          <span id="user-initial">Q</span>
+        </button>
+      </div>
+
+      <!-- Main Balance Card (UZS) -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#1A1D24] via-[#111318] to-[#0B0C0F] border border-[#D4AF37]/40 p-5 shadow-2xl">
+        <div class="absolute -right-8 -top-8 w-32 h-32 bg-[#D4AF37]/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Mavjud balans</span>
+          <button onclick="toggleHideBalance()" id="eye-btn" class="p-1.5 rounded-lg bg-white/5 text-zinc-300 text-xs">👁️</button>
+        </div>
+        <div id="bal-available" class="text-3xl font-black text-white tracking-tight mb-4">250 000 UZS</div>
+
+        <div class="grid grid-cols-3 gap-2 pt-3 border-t border-white/10">
+          <div>
+            <div class="text-[10px] text-zinc-500">Kutilayotgan</div>
+            <div id="bal-pending" class="text-xs font-bold text-amber-300 mt-0.5">50 000 UZS</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500">Jami yutuq</div>
+            <div id="bal-earned" class="text-xs font-bold text-emerald-400 mt-0.5">500 000 UZS</div>
+          </div>
+          <div>
+            <div class="text-[10px] text-zinc-500">Yechilgan</div>
+            <div id="bal-withdrawn" class="text-xs font-bold text-zinc-200 mt-0.5">200 000 UZS</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5 mt-4">
+          <button onclick="switchTab('drum')" class="py-2.5 rounded-xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#07080A] font-extrabold text-xs">
+            ✨ Baraban
+          </button>
+          <button onclick="switchTab('wallet')" class="py-2.5 rounded-xl bg-white/10 border border-white/10 text-white font-bold text-xs">
+            ↗️ Pul yechish
+          </button>
+        </div>
+      </div>
+
+      <!-- Active Campaign Banner -->
+      <div class="rounded-2xl bg-[#111318] border border-white/10 p-4 flex items-center justify-between gap-3">
+        <div>
+          <div class="text-[10px] font-bold uppercase tracking-wider text-[#D4AF37]">Faol aksiya</div>
+          <div class="text-sm font-extrabold text-white mt-0.5">Bosh sovrin: 100 000 so'm</div>
+          <div class="text-[11px] text-zinc-400 mt-0.5">Imkoniyatlar: <span id="spins-home" class="text-white font-bold">3 ta</span></div>
+        </div>
+        <button onclick="switchTab('drum')" class="px-3.5 py-2 rounded-xl bg-[#D4AF37]/15 border border-[#D4AF37]/40 text-[#F3E5AB] text-xs font-bold shrink-0">
+          Ishtirok etish
+        </button>
+      </div>
+
+      <!-- Recent Winners -->
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">So‘nggi g‘oliblar</h3>
+        <div id="winners-list" class="space-y-2"></div>
+      </div>
+
+      <!-- Latest Transactions -->
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Oxirgi operatsiyalar</h3>
+        <div id="home-tx-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= 2. BARABAN (6 EQUAL SVG SECTORS) ================= -->
+    <section id="tab-drum" class="tab-pane space-y-4">
+      <div class="text-center">
+        <h2 class="text-lg font-extrabold text-white tracking-tight">Virtual Baraban</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">6 ta teng sektor • Barcha sovrinlar UZS formatida</p>
+      </div>
+
+      <div class="relative w-full max-w-[320px] aspect-square mx-auto flex items-center justify-center my-2 select-none">
+        <!-- Fixed Gold Pointer -->
+        <div class="absolute -top-2 left-1/2 -translate-x-1/2 z-30 pointer-events-none drop-shadow-[0_6px_12px_rgba(0,0,0,0.75)]">
+          <svg width="34" height="40" viewBox="0 0 34 40" fill="none">
+            <defs>
+              <linearGradient id="omadPointerGrad" x1="0" y1="0" x2="34" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#FFF0B8" />
+                <stop offset="45%" stop-color="#D4AF37" />
+                <stop offset="100%" stop-color="#8A6A18" />
+              </linearGradient>
+            </defs>
+            <path d="M17 38L3 10C1.8 7.5 3.6 3 6.5 3H27.5C30.4 3 32.2 7.5 31 10L17 38Z" fill="url(#omadPointerGrad)" stroke="#0A0B0E" stroke-width="2.5" stroke-linejoin="round" />
+            <circle cx="17" cy="11" r="3.5" fill="#0A0B0E" />
+          </svg>
+        </div>
+
+        <!-- Rotating Precision SVG Wheel -->
+        <svg id="wheel-svg" viewBox="0 0 360 360" class="w-full h-full drop-shadow-[0_18px_40px_rgba(0,0,0,0.75)]" style="transform: rotate(0deg); will-change: transform;">
+          <defs>
+            <linearGradient id="omadGoldRing" x1="0" y1="0" x2="360" y2="360" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#F5E2A3" />
+              <stop offset="30%" stop-color="#D4AF37" />
+              <stop offset="65%" stop-color="#8C6D1F" />
+              <stop offset="100%" stop-color="#E6C96E" />
+            </linearGradient>
+            <linearGradient id="omadSectorGold" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#E8C964" />
+              <stop offset="55%" stop-color="#CFA630" />
+              <stop offset="100%" stop-color="#9C7A1B" />
+            </linearGradient>
+            <linearGradient id="omadSectorDark" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#262932" />
+              <stop offset="100%" stop-color="#12141A" />
+            </linearGradient>
+            <radialGradient id="omadHubGrad" cx="50%" cy="40%" r="60%">
+              <stop offset="0%" stop-color="#2A2E39" />
+              <stop offset="100%" stop-color="#090A0D" />
+            </radialGradient>
+          </defs>
+          <circle cx="180" cy="180" r="174" fill="url(#omadGoldRing)" />
+          <circle cx="180" cy="180" r="165" fill="#0B0C0F" />
+          <g id="wheel-sectors"></g>
+          <circle cx="180" cy="180" r="44" fill="url(#omadGoldRing)" />
+          <circle cx="180" cy="180" r="39" fill="url(#omadHubGrad)" stroke="#0A0B0E" stroke-width="2" />
+          <circle cx="180" cy="180" r="34" fill="none" stroke="#D4AF37" stroke-width="1" stroke-opacity="0.45" />
+          <text x="180" y="175" text-anchor="middle" fill="#D4AF37" font-size="10" font-weight="800" letter-spacing="1.6">OMAD</text>
+          <text x="180" y="190" text-anchor="middle" fill="#F4F4F5" font-size="12" font-weight="900" letter-spacing="0.8">UZS</text>
+        </svg>
+      </div>
+
+      <div class="bg-[#111318] border border-white/10 rounded-3xl p-4 text-center space-y-3">
+        <div class="text-xs text-zinc-400">Mavjud imkoniyat: <span id="spins-drum" class="text-[#D4AF37] font-bold">3 ta</span></div>
+        <button id="spin-btn" onclick="spinWheel()" class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#07080A] font-extrabold text-sm shadow-lg active:scale-[0.98] transition">
+          ✨ AYLANTIRISH
+        </button>
+        <div id="drum-result" class="hidden p-2.5 rounded-xl bg-[#D4AF37]/10 border border-[#D4AF37]/30 text-xs font-bold text-[#F3E5AB]"></div>
+      </div>
+    </section>
+
+    <!-- ================= 3. TOPSHIRIQLAR ================= -->
+    <section id="tab-missions" class="tab-pane space-y-4">
+      <div>
+        <h2 class="text-lg font-extrabold text-white">Topshiriqlar</h2>
+        <p class="text-xs text-zinc-400 mt-0.5">Har bir vazifa uchun UZS promo-mukofot beriladi.</p>
+      </div>
+      <div id="missions-list" class="space-y-2.5"></div>
+    </section>
+
+    <!-- ================= 4. HAMYON (WALLET) ================= -->
+    <section id="tab-wallet" class="tab-pane space-y-4">
+      <div class="rounded-3xl bg-[#111318] border border-[#D4AF37]/30 p-4 grid grid-cols-2 gap-3">
+        <div>
+          <div class="text-[10px] text-zinc-400">Mavjud balans</div>
+          <div id="wallet-available" class="text-lg font-black text-white mt-0.5">250 000 UZS</div>
+        </div>
+        <div>
+          <div class="text-[10px] text-zinc-400">Kutilayotgan to‘lov</div>
+          <div id="wallet-pending" class="text-lg font-black text-amber-300 mt-0.5">50 000 UZS</div>
+        </div>
+      </div>
+
+      <form onsubmit="submitWithdrawal(event)" class="rounded-3xl bg-[#111318] border border-white/10 p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">💳 Pul yechish</h3>
+          <span class="text-[10px] text-zinc-400">Min: 50 000 so'm</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="method-uzcard" onclick="selectMethod('uzcard')" class="py-2.5 rounded-xl text-xs font-extrabold uppercase border bg-[#D4AF37]/15 border-[#D4AF37] text-[#F3E5AB]">UZCARD</button>
+          <button type="button" id="method-humo" onclick="selectMethod('humo')" class="py-2.5 rounded-xl text-xs font-extrabold uppercase border bg-black/30 border-white/10 text-zinc-400">HUMO</button>
+        </div>
+        <input id="wd-holder" type="text" placeholder="Karta egasi (ISM FAMILIYA)" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#D4AF37]" />
+        <input id="wd-card" type="text" inputmode="numeric" maxlength="19" placeholder="8600 0000 0000 0000" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs font-mono text-white focus:outline-none focus:border-[#D4AF37]" />
+        <input id="wd-amount" type="number" inputmode="numeric" placeholder="Summa (UZS, min. 50000)" class="w-full bg-black/40 border border-white/10 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:border-[#D4AF37]" />
+        <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-[#D4AF37] to-[#F3E5AB] text-[#07080A] font-extrabold text-xs">
+          Ariza yuborish (UZS)
+        </button>
+        <p class="text-[10px] text-zinc-500">Eslatma: Arizalar moderator tomonidan tekshiriladi. Tasdiqlangandan so‘ng to‘lov alohida amalga oshiriladi.</p>
+      </form>
+
+      <div>
+        <h3 class="text-[11px] font-bold uppercase tracking-wider text-zinc-500 mb-2">Tranzaksiyalar tarixi</h3>
+        <div id="wallet-tx-list" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ================= 5. PROFIL ================= -->
+    <section id="tab-profile" class="tab-pane space-y-4">
+      <div class="bg-[#111318] border border-white/10 rounded-3xl p-5 text-center">
+        <div id="profile-avatar" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-[#D4AF37] to-[#7C6018] flex items-center justify-center text-2xl font-black text-[#07080A]">Q</div>
+        <div id="profile-name" class="text-base font-extrabold text-white">QUZIBAYEV</div>
+        <div id="profile-meta" class="text-xs text-[#D4AF37]">@quzibayev • ID: 6364081843</div>
+      </div>
+
+      <button id="admin-entry-btn" onclick="switchTab('admin')" class="w-full p-4 rounded-2xl bg-gradient-to-r from-[#D4AF37]/20 to-[#111318] border border-[#D4AF37]/40 flex items-center justify-between">
+        <div class="text-left">
+          <div class="text-sm font-bold text-white">🛡️ Admin Boshqaruv Paneli</div>
+          <div class="text-[11px] text-zinc-400">Pul yechish arizalari, kanallar, analitika</div>
+        </div>
+        <span class="text-[#D4AF37] font-bold">›</span>
+      </button>
+
+      <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 space-y-2.5">
+        <div class="text-xs font-bold text-white">Referal havola</div>
+        <div id="ref-link-box" class="bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-[11px] text-zinc-300 truncate">https://t.me/omadshow_bot?start=ref_6364081843</div>
+        <button onclick="copyRef()" class="w-full py-2.5 rounded-xl bg-white/10 text-white font-bold text-xs">📋 Nusxalash</button>
+      </div>
+    </section>
+
+    <!-- ================= 6. ADMIN PANEL ================= -->
+    <section id="tab-admin" class="tab-pane space-y-4">
+      <div class="flex items-center justify-between">
+        <h2 class="text-lg font-extrabold text-[#D4AF37]">🛡️ Admin Panel</h2>
+        <button onclick="switchTab('profile')" class="px-3 py-1 rounded-lg bg-white/10 text-xs font-semibold">Yopish</button>
+      </div>
+
+      <div class="bg-[#111318] border border-white/10 rounded-2xl p-3.5 space-y-2">
+        <div class="text-xs font-bold text-[#D4AF37]">📢 Majburiy kanallar</div>
+        <div class="flex gap-2">
+          <input id="admin-ch-input" type="text" placeholder="@kanal_nomi" class="flex-1 bg-black/40 border border-white/10 rounded-xl px-3 py-2 text-xs text-white" />
+          <button onclick="adminAddChannel()" class="px-3 py-2 rounded-xl bg-[#D4AF37] text-[#07080A] text-xs font-bold">Qo‘shish</button>
+        </div>
+        <div id="admin-ch-list" class="space-y-1.5"></div>
+      </div>
+
+      <div>
+        <div class="text-xs font-bold text-zinc-400 uppercase mb-2">Pul yechish arizalari (UZS)</div>
+        <div id="admin-wd-list" class="space-y-2.5"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom Navigation -->
+  <nav class="fixed bottom-0 left-0 right-0 z-40 bg-[#0A0B0E]/95 backdrop-blur-xl border-t border-white/10 px-2 pb-3 pt-2">
+    <div class="max-w-md mx-auto grid grid-cols-5 gap-1">
+      <button onclick="switchTab('home')" id="nav-home" class="nav-btn flex flex-col items-center py-1 text-[#D4AF37]">
+        <span class="text-lg">🏠</span><span class="text-[10px] font-bold">Bosh</span>
+      </button>
+      <button onclick="switchTab('drum')" id="nav-drum" class="nav-btn flex flex-col items-center py-1 text-zinc-500">
+        <span class="text-lg">🎡</span><span class="text-[10px] font-bold">Baraban</span>
+      </button>
+      <button onclick="switchTab('missions')" id="nav-missions" class="nav-btn flex flex-col items-center py-1 text-zinc-500">
+        <span class="text-lg">🎯</span><span class="text-[10px] font-bold">Topshiriq</span>
+      </button>
+      <button onclick="switchTab('wallet')" id="nav-wallet" class="nav-btn flex flex-col items-center py-1 text-zinc-500">
+        <span class="text-lg">👛</span><span class="text-[10px] font-bold">Hamyon</span>
+      </button>
+      <button onclick="switchTab('profile')" id="nav-profile" class="nav-btn flex flex-col items-center py-1 text-zinc-500">
+        <span class="text-lg">👤</span><span class="text-[10px] font-bold">Profil</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const ADMIN_ID = 6364081843;
+    const MIN_WITHDRAWAL = 50000;
+    const tg = window.Telegram ? window.Telegram.WebApp : null;
+
+    let user = { id: ADMIN_ID, first_name: "QUZIBAYEV", username: "quzibayev" };
+    if (tg) {
+      tg.ready(); tg.expand();
+      if (tg.initDataUnsafe?.user) user = tg.initDataUnsafe.user;
+    }
+
+    document.getElementById('user-name-home').innerText = user.first_name;
+    document.getElementById('user-initial').innerText = user.first_name.charAt(0).toUpperCase();
+    document.getElementById('profile-avatar').innerText = user.first_name.charAt(0).toUpperCase();
+    document.getElementById('profile-name').innerText = user.first_name;
+    document.getElementById('profile-meta').innerText = `@${user.username || 'user'} • ID: ${user.id}`;
+    document.getElementById('ref-link-box').innerText = `https://t.me/omadshow_bot?start=ref_${user.id}`;
+    if (Number(user.id) !== ADMIN_ID) {
+      document.getElementById('admin-entry-btn').style.display = 'none';
+    }
+
+    let availableBalance = 250000;
+    let pendingBalance = 50000;
+    let totalEarned = 500000;
+    let totalWithdrawn = 200000;
+    let hideBalance = false;
+    let spinsLeft = 3;
+    let rotation = 0;
+    let isSpinning = false;
+    let wdMethod = 'uzcard';
+
+    const prizes = [
+      { id: 1, name: "10 000 so'm", line1: "10 000", line2: "so'm", type: "uzs", amount: 10000, isGold: true },
+      { id: 2, name: "25 000 so'm", line1: "25 000", line2: "so'm", type: "uzs", amount: 25000, isGold: false },
+      { id: 3, name: "50 000 so'm", line1: "50 000", line2: "so'm", type: "uzs", amount: 50000, isGold: true },
+      { id: 4, name: "100 000 so'm", line1: "100 000", line2: "so'm", type: "uzs", amount: 100000, isGold: false },
+      { id: 5, name: "Maxsus sovg'a", line1: "Maxsus", line2: "sovg'a", type: "gift", amount: 0, isGold: true },
+      { id: 6, name: "+1 imkoniyat", line1: "+1", line2: "imkoniyat", type: "spin", amount: 0, isGold: false },
+    ];
+
+    let missions = [
+      { id: 1, title: "Kunlik kirish bonusi", desc: "Har kuni ilovaga kirib promo-mukofot oling.", reward: 5000, completed: false },
+      { id: 2, title: "Rasmiy kanalga obuna", desc: "@omadshow_uz kanaliga a'zo bo'ling.", reward: 15000, completed: false },
+      { id: 3, title: "Do'stingizni taklif qiling", desc: "Referal havola orqali 1 ta do'st qo'shing.", reward: 20000, completed: false },
+    ];
+
+    let winners = [
+      { name: "Sardor Alimov", prize: "100 000 so'm", time: "2 daqiqa oldin" },
+      { name: "Madina Karimova", prize: "50 000 so'm", time: "14 daqiqa oldin" },
+      { name: "Bekzod Toshmatov", prize: "25 000 so'm", time: "38 daqiqa oldin" },
+    ];
+
+    let transactions = [
+      { id: "TX-9001", title: "Baraban sovrini", amount: 100000, time: "Bugun, 14:20" },
+      { id: "TX-9002", title: "Kunlik kirish bonusi", amount: 5000, time: "Bugun, 09:10" },
+      { id: "TX-9003", title: "Pul yechish (HUMO)", amount: -50000, time: "Kecha, 19:45" },
+    ];
+
+    let withdrawals = [
+      { id: "TX-20261231-4821", userId: 102938475, userName: "Sardor Alimov", amount: 100000, method: "humo", card: "9860 **** **** 4821", status: "new" },
+    ];
+
+    let channels = ["@omadshow_uz", "@omadshow_news"];
+
+    function fmtUZS(val, suffix = "UZS") {
+      const n = Math.trunc(Number(val) || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+      return suffix ? `${n} ${suffix}` : n;
+    }
+
+    function showToast(msg, isError = false) {
+      const t = document.getElementById('toast');
+      t.className = `fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex px-4 py-2.5 rounded-2xl border backdrop-blur-xl shadow-2xl items-center gap-2 text-xs font-semibold max-w-[92vw] ${isError ? 'bg-red-950/95 border-red-500/40 text-red-200' : 'bg-[#12141A]/95 border-[#D4AF37]/50 text-[#F3E5AB]'}`;
+      document.getElementById('toast-icon').innerText = isError ? "⚠️" : "✅";
+      document.getElementById('toast-msg').innerText = msg;
+      setTimeout(() => { t.classList.add('hidden'); t.classList.remove('flex'); }, 3000);
+    }
+
+    function buildWheel() {
+      const g = document.getElementById('wheel-sectors');
+      const cx = 180, cy = 180, r = 160, segAngle = 360 / prizes.length;
+      let html = '';
+      prizes.forEach((p, idx) => {
+        const startDeg = idx * segAngle - 90;
+        const endDeg = startDeg + segAngle;
+        const sRad = (startDeg * Math.PI) / 180;
+        const eRad = (endDeg * Math.PI) / 180;
+        const x1 = cx + r * Math.cos(sRad), y1 = cy + r * Math.sin(sRad);
+        const x2 = cx + r * Math.cos(eRad), y2 = cy + r * Math.sin(eRad);
+        const midDeg = idx * segAngle + segAngle / 2;
+        const mRad = ((midDeg - 90) * Math.PI) / 180;
+        const tx = cx + 108 * Math.cos(mRad), ty = cy + 108 * Math.sin(mRad);
+        const flip = midDeg > 90 && midDeg < 270;
+        const textRot = flip ? midDeg + 180 : midDeg;
+        const fill = p.isGold ? 'url(#omadSectorGold)' : 'url(#omadSectorDark)';
+        const textFill = p.isGold ? '#0B0C0F' : '#F3E5AB';
+        const subFill = p.isGold ? '#1A1C22' : '#D4AF37';
+        html += `<path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 0 1 ${x2} ${y2} Z" fill="${fill}" stroke="#D4AF37" stroke-width="1.5"/>`;
+        html += `<g transform="translate(${tx}, ${ty}) rotate(${textRot})">
+          <text text-anchor="middle" dominant-baseline="middle" y="-7" fill="${textFill}" font-size="16" font-weight="800">${p.line1}</text>
+          <text text-anchor="middle" dominant-baseline="middle" y="10" fill="${subFill}" font-size="12" font-weight="700">${p.line2}</text>
+        </g>`;
+      });
+      g.innerHTML = html;
+    }
+
+    function spinWheel() {
+      if (isSpinning) return;
+      if (spinsLeft <= 0) return showToast("Imkoniyatlaringiz tugadi!", true);
+      isSpinning = true;
+      spinsLeft--;
+      renderAll();
+
+      const winIdx = Math.floor(Math.random() * prizes.length);
+      const prize = prizes[winIdx];
+      const segAngle = 360 / prizes.length;
+      const target = 360 - (winIdx * segAngle + segAngle / 2);
+      const currMod = ((rotation % 360) + 360) % 360;
+      const delta = (target - currMod + 360) % 360;
+      rotation += 1800 + delta;
+
+      const svg = document.getElementById('wheel-svg');
+      svg.style.transition = 'transform 4.2s cubic-bezier(0.15, 0.85, 0.2, 1)';
+      svg.style.transform = `rotate(${rotation}deg)`;
+
+      setTimeout(() => {
+        isSpinning = false;
+        if (prize.type === 'uzs') {
+          availableBalance += prize.amount;
+          totalEarned += prize.amount;
+          transactions.unshift({ id: `TX-${Math.floor(1000 + Math.random()*9000)}`, title: `Baraban sovrini (${prize.name})`, amount: prize.amount, time: "Hozirgina" });
+        } else if (prize.type === 'spin') {
+          spinsLeft++;
+        }
+        winners.unshift({ name: user.first_name, prize: prize.name, time: "Hozirgina" });
+        const res = document.getElementById('drum-result');
+        res.innerText = `Natija: ${prize.name}`;
+        res.classList.remove('hidden');
+        renderAll();
+        showToast(`Tabriklaymiz! ${prize.name} yutib oldingiz!`);
+      }, 4200);
+    }
+
+    function toggleHideBalance() {
+      hideBalance = !hideBalance;
+      renderAll();
+    }
+
+    function selectMethod(m) {
+      wdMethod = m;
+      document.getElementById('method-uzcard').className = `py-2.5 rounded-xl text-xs font-extrabold uppercase border ${m === 'uzcard' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#F3E5AB]' : 'bg-black/30 border-white/10 text-zinc-400'}`;
+      document.getElementById('method-humo').className = `py-2.5 rounded-xl text-xs font-extrabold uppercase border ${m === 'humo' ? 'bg-[#D4AF37]/15 border-[#D4AF37] text-[#F3E5AB]' : 'bg-black/30 border-white/10 text-zinc-400'}`;
+    }
+
+    document.getElementById('wd-card').addEventListener('input', (e) => {
+      const v = e.target.value.replace(/\D/g, '').slice(0, 16);
+      e.target.value = v.replace(/(\d{4})(?=\d)/g, '$1 ');
+    });
+
+    function submitWithdrawal(e) {
+      e.preventDefault();
+      const holder = document.getElementById('wd-holder').value.trim();
+      const card = document.getElementById('wd-card').value.replace(/\D/g, '');
+      const amount = Math.trunc(Number(document.getElementById('wd-amount').value));
+      if (!holder) return showToast("Karta egasini kiriting!", true);
+      if (card.length !== 16) return showToast("16 xonali karta raqamini kiriting!", true);
+      if (amount < MIN_WITHDRAWAL) return showToast(`Minimal summa: ${fmtUZS(MIN_WITHDRAWAL, "so'm")}`, true);
+      if (amount > availableBalance) return showToast("Balans yetarli emas!", true);
+
+      const txId = `TX-${Date.now().toString().slice(-6)}`;
+      const masked = `${card.slice(0,4)} **** **** ${card.slice(-4)}`;
+      availableBalance -= amount;
+      pendingBalance += amount;
+      withdrawals.unshift({ id: txId, userId: user.id, userName: user.first_name, amount, method: wdMethod, card: masked, status: "new" });
+      transactions.unshift({ id: txId, title: `Pul yechish (${wdMethod.toUpperCase()} ${masked})`, amount: -amount, time: "Hozirgina" });
+      document.getElementById('wd-amount').value = '';
+      document.getElementById('wd-card').value = '';
+      document.getElementById('wd-holder').value = '';
+      renderAll();
+      showToast(`Ariza qabul qilindi! ID: ${txId}`);
+    }
+
+    function completeMission(id) {
+      const m = missions.find(x => x.id === id);
+      if (!m || m.completed) return;
+      m.completed = true;
+      availableBalance += m.reward;
+      totalEarned += m.reward;
+      transactions.unshift({ id: `TX-${Math.floor(1000+Math.random()*9000)}`, title: m.title, amount: m.reward, time: "Hozirgina" });
+      renderAll();
+      showToast(`Topshiriq bajarildi! +${fmtUZS(m.reward, "so'm")}`);
+    }
+
+    function adminAddChannel() {
+      const inp = document.getElementById('admin-ch-input');
+      let v = inp.value.trim();
+      if (!v) return;
+      if (!v.startsWith('@')) v = '@' + v;
+      channels.push(v); inp.value = '';
+      renderAll(); showToast(`${v} qo‘shildi!`);
+    }
+
+    function adminApprove(id) {
+      const w = withdrawals.find(x => x.id === id);
+      if (w) { w.status = 'approved'; renderAll(); showToast("Ariza tasdiqlandi!"); }
+    }
+
+    function adminMarkPaid(id) {
+      const w = withdrawals.find(x => x.id === id);
+      if (w) {
+        w.status = 'paid';
+        if (w.userId === user.id) { pendingBalance = Math.max(0, pendingBalance - w.amount); totalWithdrawn += w.amount; }
+        renderAll(); showToast("To‘lov amalga oshirildi!");
+      }
+    }
+
+    function copyRef() {
+      const txt = `https://t.me/omadshow_bot?start=ref_${user.id}`;
+      const ta = document.createElement('textarea');
+      ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta);
+      showToast("Referal havola nusxalandi!");
+    }
+
+    function switchTab(name) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      document.querySelectorAll('.nav-btn').forEach(b => { b.classList.remove('text-[#D4AF37]'); b.classList.add('text-zinc-500'); });
+      const activeBtn = document.getElementById('nav-' + name);
+      if (activeBtn) { activeBtn.classList.remove('text-zinc-500'); activeBtn.classList.add('text-[#D4AF37]'); }
+    }
+
+    function renderAll() {
+      const disp = (v) => hideBalance ? "•••••••" : fmtUZS(v);
+      document.getElementById('bal-available').innerText = disp(availableBalance);
+      document.getElementById('bal-pending').innerText = disp(pendingBalance);
+      document.getElementById('bal-earned').innerText = disp(totalEarned);
+      document.getElementById('bal-withdrawn').innerText = disp(totalWithdrawn);
+      document.getElementById('wallet-available').innerText = disp(availableBalance);
+      document.getElementById('wallet-pending').innerText = disp(pendingBalance);
+      document.getElementById('spins-home').innerText = `${spinsLeft} ta`;
+      document.getElementById('spins-drum').innerText = `${spinsLeft} ta`;
+
+      document.getElementById('winners-list').innerHTML = winners.slice(0, 3).map(w => `
+        <div class="bg-[#111318] border border-white/5 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+          <div><div class="text-xs font-bold text-white">${w.name}</div><div class="text-[10px] text-zinc-500">${w.time}</div></div>
+          <div class="text-xs font-black text-[#D4AF37]">${w.prize}</div>
+        </div>
+      `).join('');
+
+      const txHtml = (arr) => arr.map(t => `
+        <div class="bg-[#111318] border border-white/5 rounded-2xl px-3.5 py-2.5 flex items-center justify-between">
+          <div><div class="text-xs font-bold text-white">${t.title}</div><div class="text-[10px] text-zinc-500 font-mono">${t.id} • ${t.time}</div></div>
+          <div class="text-xs font-black ${t.amount >= 0 ? 'text-emerald-400' : 'text-zinc-200'}">${t.amount >= 0 ? '+' : ''}${fmtUZS(t.amount)}</div>
+        </div>
+      `).join('');
+      document.getElementById('home-tx-list').innerHTML = txHtml(transactions.slice(0, 3));
+      document.getElementById('wallet-tx-list').innerHTML = txHtml(transactions);
+
+      document.getElementById('missions-list').innerHTML = missions.map(m => `
+        <div class="bg-[#111318] border border-white/10 rounded-2xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white">${m.title}</div>
+            <div class="text-xs text-zinc-400 mt-0.5">${m.desc}</div>
+            <div class="text-[11px] font-bold text-[#D4AF37] mt-1">+${fmtUZS(m.reward, "so'm")}</div>
+          </div>
+          <button onclick="completeMission(${m.id})" ${m.completed ? 'disabled' : ''} class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${m.completed ? 'bg-emerald-500/15 text-emerald-400' : 'bg-[#D4AF37] text-[#07080A]'}">
+            ${m.completed ? 'Bajarildi' : 'Bajarish'}
+          </button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-ch-list').innerHTML = channels.map((c, i) => `
+        <div class="flex items-center justify-between bg-black/30 rounded-xl px-3 py-2 text-xs">
+          <span class="font-bold text-white">${c}</span>
+          <button onclick="channels.splice(${i},1);renderAll()" class="text-red-400 font-bold">O‘chirish</button>
+        </div>
+      `).join('');
+
+      document.getElementById('admin-wd-list').innerHTML = withdrawals.map(w => `
+        <div class="bg-[#111318] border border-white/10 rounded-2xl p-3.5 space-y-2">
+          <div class="flex items-center justify-between">
+            <div class="text-xs font-bold text-white">${w.userName} (${w.userId})</div>
+            <span class="text-[10px] font-bold text-[#D4AF37] uppercase">${w.status}</span>
+          </div>
+          <div class="text-[10px] text-zinc-400 font-mono">${w.id} • ${w.method.toUpperCase()} ${w.card}</div>
+          <div class="text-sm font-black text-white">${fmtUZS(w.amount)}</div>
+          ${w.status === 'new' ? `<button onclick="adminApprove('${w.id}')" class="w-full py-2 rounded-xl bg-indigo-600 text-xs font-bold">Tasdiqlash</button>` : ''}
+          ${w.status === 'approved' ? `<button onclick="adminMarkPaid('${w.id}')" class="w-full py-2 rounded-xl bg-emerald-600 text-xs font-bold">✓ To‘landi</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    buildWheel();
+    renderAll();
+  </script>
+</body>
+</html>
